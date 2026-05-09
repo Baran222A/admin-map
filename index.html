@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Map</title>
+  <style>
+    body { font-family: Arial; text-align: center; background: #eef2f3; }
+    #map {
+      display: grid;
+      grid-template-columns: repeat(10, 50px);
+      grid-template-rows: repeat(10, 50px);
+      gap: 4px;
+      margin: 20px auto;
+    }
+    .cell {
+      width: 50px;
+      height: 50px;
+      background: white;
+      border: 1px solid #ccc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 26px;
+      cursor: pointer;
+    }
+    #toolbar button, #ai-btn {
+      margin: 5px;
+      padding: 8px 12px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #ai-box {
+      display: none;
+      margin-top: 10px;
+    }
+    #ai-input {
+      width: 250px;
+      padding: 6px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Admin Map</h1>
+<p>Du bist der Admin oder Imperator. Nutze die KI oder klicke auf die Map.</p>
+
+<button id="ai-btn">🤖 Hilfe‑KI öffnen</button>
+
+<div id="ai-box">
+  <input id="ai-input" placeholder="Sag etwas... z.B. 'lass mich fliegen'">
+  <button id="ai-send">OK</button>
+</div>
+
+<div id="toolbar">
+  <button data-type="house">🏠 Haus</button>
+  <button data-type="tree">🌳 Baum</button>
+  <button data-type="grass">🌾 Wiese</button>
+  <button data-type="chair">🪑 Möbel</button>
+  <button data-type="roblox">🧍 Roblox Figur</button>
+  <button data-type="plane">✈️ Flugzeug</button>
+  <button data-type="erase">❌ Löschen</button>
+</div>
+
+<div id="map"></div>
+
+<script>
+  let adminName = "mustafa"; 
+  let imperators = [];
+
+  let username = prompt("Wie heißt du?").toLowerCase();
+
+  let role = "player";
+  if (username === adminName) role = "admin";
+  if (imperators.includes(username)) role = "imperator";
+
+  let mode = "house";
+
+  const icons = {
+    house: "🏠",
+    tree: "🌳",
+    grass: "🌾",
+    chair: "🪑",
+    roblox: "🧍",
+    plane: "✈️"
+  };
+
+  document.querySelectorAll("#toolbar button").forEach(btn => {
+    btn.onclick = () => {
+      if (role === "player") {
+        alert("Du bist Spieler. Du darfst nichts setzen.");
+        return;
+      }
+      mode = btn.dataset.type;
+    };
+  });
+
+  const map = document.getElementById("map");
+
+  for (let i = 0; i < 100; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+
+    cell.onclick = () => {
+      if (role === "player") {
+        alert("Du bist Spieler. Du darfst nichts setzen.");
+        return;
+      }
+
+      if (mode === "erase") {
+        cell.textContent = "";
+      } else {
+        cell.textContent = icons[mode] || "";
+      }
+    };
+
+    map.appendChild(cell);
+  }
+
+  // KI-Bereich
+  const aiBtn = document.getElementById("ai-btn");
+  const aiBox = document.getElementById("ai-box");
+  const aiInput = document.getElementById("ai-input");
+  const aiSend = document.getElementById("ai-send");
+
+  aiBtn.onclick = () => {
+    aiBox.style.display = aiBox.style.display === "none" ? "block" : "none";
+  };
+
+  function makeImperator(name) {
+    if (role !== "admin") {
+      alert("Nur der Admin kann Imperatoren ernennen!");
+      return;
+    }
+    imperators.push(name.toLowerCase());
+    alert(name + " ist jetzt Imperator!");
+  }
+
+  aiSend.onclick = () => {
+    const text = aiInput.value.toLowerCase();
+
+    // Imperator ernennen
+    if (text.includes("ernenne")) {
+      if (role !== "admin") {
+        alert("Nur der Admin darf Imperatoren ernennen!");
+        aiInput.value = "";
+        return;
+      }
+
+      const parts = text.split(" ");
+      const name = parts[1];
+      makeImperator(name);
+      aiInput.value = "";
+      return;
+    }
+
+    // Spieler darf KI nicht benutzen
+    if (role === "player") {
+      alert("Du bist Spieler. Du darfst die KI nicht benutzen.");
+      aiInput.value = "";
+      return;
+    }
+
+    // KI-Befehle
+    if (text.includes("flieg")) { mode = "plane"; alert("✈️ Flugzeug aktiviert"); }
+    if (text.includes("haus")) { mode = "house"; alert("🏠 Haus aktiviert"); }
+    if (text.includes("baum")) { mode = "tree"; alert("🌳 Baum aktiviert"); }
+    if (text.includes("wiese")) { mode = "grass"; alert("🌾 Wiese aktiviert"); }
+    if (text.includes("roblox")) { mode = "roblox"; alert("🧍 Roblox Figur aktiviert"); }
+    if (text.includes("lösch")) { mode = "erase"; alert("❌ Löschen aktiviert"); }
+
+    aiInput.value = "";
+  };
+</script>
+
+</body>
+</html>
